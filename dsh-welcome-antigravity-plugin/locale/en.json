@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Welcome intro",
+    "description": "Plays a dark, hand-written 'Welcome to DeepSeek Harness' intro whenever the app loads. The title writes itself stroke by stroke in Alex Brush, blooms into particles, gathers into the whale, then lifts away to reveal the app. Press any key to skip; no skip button is shown. Animation plays once per page load."
+  }
+}

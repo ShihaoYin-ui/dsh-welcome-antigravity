@@ -1,0 +1,3 @@
+- insert:
+    - id: welcome-antigravity
+      name: '@local/dsh-welcome-antigravity'

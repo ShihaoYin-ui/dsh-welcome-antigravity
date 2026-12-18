@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Welcome 启动动画",
+    "description": "应用每次加载时播放一帧手写“Welcome to DeepSeek Harness”启动动画：Alex Brush 字迹逐笔写出，流光后化作粒子汇聚成鲸鱼，再揭开真实界面。按任意键可跳过，页面不显示跳过按钮。每次页面加载播放一次。"
+  }
+}

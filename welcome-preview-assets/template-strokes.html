@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>DeepSeek Harness — Welcome</title>
+<!--
+  DSH · Welcome — a standalone preview inspired by the Google Antigravity cold-start sequence.
+  Original implementation. The title is set in Alex Brush (SIL Open Font License) and revealed
+  by a soft, ink-density-led light front, followed by a tapered calligraphic flourish.
+  Click anywhere or press Esc to skip. Press R after the animation to replay.
+-->
+<style>
+@font-face {
+  font-family: "Alex Brush";
+  src: url("__TITLE_FONT__") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  --sheet-center: #151b30;
+  --sheet-mid: #090c16;
+  --sheet-edge: #04050a;
+  --tool-bg: rgba(14, 18, 34, .78);
+  --tool-fg: #e7eaff;
+  --tool-border: rgba(155, 174, 255, .2);
+  --tool-hover: rgba(255, 255, 255, .1);
+  --tool-primary: #4d6bfe;
+  --tool-primary-fg: #fff;
+  --skip-bg: rgba(15, 19, 37, .55);
+  --skip-fg: #dfe5ff;
+  --skip-border: rgba(165, 180, 255, .22);
+  --skip-kbd: rgba(255, 255, 255, .08);
+}
+:root[data-theme="light"] {
+  --sheet-center: #ffffff;
+  --sheet-mid: #f7f8fe;
+  --sheet-edge: #edf0fb;
+  --tool-bg: rgba(255, 255, 255, .84);
+  --tool-fg: #293052;
+  --tool-border: rgba(93, 108, 160, .18);
+  --tool-hover: rgba(76, 92, 160, .08);
+  --tool-primary: #4d6bfe;
+  --tool-primary-fg: #fff;
+  --skip-bg: rgba(255, 255, 255, .66);
+  --skip-fg: #33406a;
+  --skip-border: rgba(93, 108, 160, .2);
+  --skip-kbd: rgba(70, 90, 150, .08);
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: var(--sheet-edge);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button { font: inherit; }
+
+/* The quiet workspace that the welcome sheet uncovers. */
+.mock-app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: clamp(244px, 17.5vw, 302px) minmax(0, 1fr);
+  overflow: hidden;
+  color: #202334;
+  background:
+    radial-gradient(760px 520px at 74% 0%, rgba(109, 134, 255, .09), transparent 67%),
+    linear-gradient(145deg, #fcfcff 0%, #fafaff 55%, #f7f8fe 100%);
+}
+.mock-app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(94, 107, 156, .1) .75px, transparent .75px);
+  background-size: 26px 26px;
+  opacity: .22;
+  mask-image: linear-gradient(90deg, transparent 15%, #000 70%);
+}
+.mock-sidebar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px 22px 22px;
+  border-right: 1px solid rgba(75, 90, 140, .09);
+  background: rgba(246, 247, 252, .78);
+  backdrop-filter: blur(18px);
+}
+.mock-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  margin-bottom: 28px;
+  color: #1b1d2b;
+  user-select: none;
+}
+.mock-brand img {
+  display: block;
+  width: 44px;
+  height: auto;
+  flex: 0 0 auto;
+  filter: brightness(0);
+  opacity: .9;
+}
+.mock-brand-word {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.mock-brand-pill {
+  align-self: center;
+  padding: 4px 7px 3px;
+  border-radius: 5px;
+  background: #1d2030;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: .075em;
+}
+.mock-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid rgba(76, 92, 150, .13);
+  border-radius: 13px;
+  color: #262a40;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 5px 18px rgba(44, 57, 118, .035);
+  font-size: 15px;
+  font-weight: 560;
+}
+.mock-new .plus {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 8px;
+  color: #4b5d95;
+  background: #eef1fb;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+.mock-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 20px -6px 0;
+}
+.mock-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: #4f5772;
+  font-size: 14px;
+}
+.mock-nav-row .ico {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: #7e88a5;
+}
+.mock-section {
+  margin: 32px 5px 10px;
+  color: #969bb0;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .12em;
+}
+.mock-project {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 7px;
+  color: #333a56;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mock-project .folder { width: 17px; height: 17px; color: #7e8cb2; }
+.mock-session {
+  margin: 5px 0 0 20px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #7b8198;
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mock-session.active {
+  position: relative;
+  color: #3c4670;
+  background: rgba(101, 120, 234, .085);
+}
+.mock-session.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  border-radius: 2px;
+  background: #6076ff;
+}
+.mock-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px 6px 0;
+  color: #4a526d;
+  font-size: 13px;
+}
+.mock-avatar {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #acb9ff, #6375e9);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mock-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 clamp(26px, 4vw, 74px);
+}
+.mock-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  border-bottom: 1px solid rgba(77, 91, 140, .085);
+  color: #6e758e;
+  font-size: 14px;
+}
+.mock-topbar-title { color: #343b56; font-weight: 600; }
+.mock-topbar-meta { display: flex; align-items: center; gap: 12px; color: #9499ae; font-size: 12.5px; }
+.mock-topbar-dot { width: 6px; height: 6px; border-radius: 50%; background: #6c7cff; box-shadow: 0 0 0 4px rgba(108, 124, 255, .1); }
+.mock-hero {
+  width: min(850px, 100%);
+  margin: auto;
+  padding: 28px 0 66px;
+}
+.mock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid rgba(97, 115, 220, .18);
+  border-radius: 999px;
+  color: #56659c;
+  background: rgba(255, 255, 255, .64);
+  box-shadow: 0 5px 24px rgba(84, 103, 200, .045);
+  font-size: 12.5px;
+  font-weight: 570;
+  letter-spacing: .01em;
+}
+.mock-chip .spark { width: 15px; height: 15px; color: #6780ff; }
+.mock-h1 {
+  margin: 25px 0 0;
+  max-width: 820px;
+  color: #1d2135;
+  font-size: clamp(42px, 4.3vw, 70px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -.062em;
+}
+.mock-h1 em {
+  font-style: normal;
+  background: linear-gradient(100deg, #4163ee 0%, #6984ff 48%, #8a63e8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mock-lede {
+  max-width: 600px;
+  margin: 22px 0 0;
+  color: #707892;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.75;
+  letter-spacing: -.012em;
+}
+.mock-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 38px;
+  padding: 19px 19px 19px 23px;
+  border: 1px solid rgba(92, 108, 170, .15);
+  border-radius: 23px;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 24px 76px rgba(60, 80, 155, .09), 0 2px 8px rgba(70, 85, 150, .035);
+  color: #949ab0;
+  font-size: 15.5px;
+  letter-spacing: -.01em;
+}
+.mock-composer .placeholder { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.mock-composer .placeholder svg { width: 17px; height: 17px; flex: 0 0 auto; color: #929bb9; }
+.mock-send {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, #6985ff, #4c66f1);
+  box-shadow: 0 8px 20px rgba(80, 108, 255, .28);
+}
+.mock-send svg { width: 19px; height: 19px; }
+.mock-suggests { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.mock-suggest {
+  padding: 8px 14px;
+  border: 1px solid rgba(91, 108, 167, .13);
+  border-radius: 999px;
+  color: #66708f;
+  background: rgba(255, 255, 255, .52);
+  font-size: 12.5px;
+}
+@media (max-width: 820px), (max-height: 600px) {
+  .mock-sidebar { display: none; }
+  .mock-app { grid-template-columns: minmax(0, 1fr); }
+  .mock-main { padding: 0 24px; }
+  .mock-hero { padding-bottom: 36px; }
+  .mock-topbar-meta { display: none; }
+  .mock-h1 { font-size: clamp(38px, 8.2vw, 58px); }
+  .mock-composer { font-size: 13px; padding: 14px 14px 14px 17px; border-radius: 18px; }
+  .mock-suggest:nth-child(n+3) { display: none; }
+}
+@media (max-height: 600px) {
+  .mock-hero { margin-top: 34px; padding-bottom: 28px; }
+  .mock-h1 { margin-top: 18px; }
+  .mock-lede { margin-top: 13px; }
+  .mock-composer { margin-top: 22px; }
+}
+
+/* Welcome paper, canvas stage and controls. */
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.welcome-overlay[hidden] { display: none; }
+.welcome-overlay:focus { outline: none; }
+.welcome-sheet {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 110% at 50% 46%, var(--sheet-center) 0%, var(--sheet-mid) 51%, var(--sheet-edge) 100%);
+  will-change: clip-path;
+}
+.welcome-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.welcome-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.welcome-skip {
+  position: absolute;
+  right: clamp(18px, 2.2vw, 34px);
+  bottom: clamp(18px, 2.2vw, 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--skip-border);
+  border-radius: 999px;
+  color: var(--skip-fg);
+  background: var(--skip-bg);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .1);
+  backdrop-filter: blur(18px) saturate(1.2);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: .02em;
+  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+.welcome-skip:hover { background: var(--tool-hover); border-color: var(--skip-border); }
+.welcome-skip kbd {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: var(--skip-kbd);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: .02em;
+  opacity: .8;
+}
+.preview-tools {
+  position: fixed;
+  z-index: 1100;
+  right: clamp(16px, 2vw, 30px);
+  bottom: clamp(16px, 2vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid var(--tool-border);
+  border-radius: 999px;
+  color: var(--tool-fg);
+  background: var(--tool-bg);
+  box-shadow: 0 12px 38px rgba(23, 32, 84, .14);
+  backdrop-filter: blur(20px) saturate(1.25);
+  font-size: 12.5px;
+}
+.preview-tools[hidden] { display: none; }
+.preview-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background-color .18s ease, color .18s ease;
+}
+.preview-tools button:hover { background: var(--tool-hover); }
+.preview-tools button:focus-visible, .welcome-skip:focus-visible {
+  outline: 2px solid #7d93ff;
+  outline-offset: 3px;
+}
+.preview-tools .primary { color: var(--tool-primary-fg); background: var(--tool-primary); }
+.preview-tools .primary:hover { background: #5875ff; }
+.preview-tools .key {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .14);
+  font: 10px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  opacity: .8;
+}
+.preview-tools svg { width: 14px; height: 14px; }
+@media (max-width: 520px) {
+  .preview-tools { left: 50%; right: auto; transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-skip, .preview-tools button { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="mock-app" aria-hidden="true">
+  <aside class="mock-sidebar">
+    <div class="mock-brand">
+      <img id="brandWhale" src="__WHALE_SRC__" alt="" draggable="false">
+      <span class="mock-brand-word">deepseek</span>
+      <span class="mock-brand-pill">HARNESS</span>
+    </div>
+    <div class="mock-new"><span class="plus">+</span><span>新会话</span></div>
+    <div class="mock-nav">
+      <div class="mock-nav-row">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8 12.1 7l4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6L3.3 7.7 7.9 7 10 2.8Z"/></svg>
+        <span>插件</span>
+      </div>
+      <div class="mock-nav-row">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3.3" y="3.3" width="5.3" height="5.3" rx="1.2"/><rect x="11.4" y="3.3" width="5.3" height="5.3" rx="1.2"/><rect x="3.3" y="11.4" width="5.3" height="5.3" rx="1.2"/><rect x="11.4" y="11.4" width="5.3" height="5.3" rx="1.2"/></svg>
+        <span>插件市场</span>
+      </div>
+      <div class="mock-nav-row">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M10 6v4.3l2.6 1.5"/></svg>
+        <span>自动化任务</span>
+      </div>
+      <div class="mock-nav-row">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12v10H8l-4 3V4Z"/><path d="M7 8h6M7 11h3.5"/></svg>
+        <span>上下文洞察</span>
+      </div>
+    </div>
+    <div class="mock-section">工作区</div>
+    <div class="mock-project">
+      <svg class="folder" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M2.7 5.4c0-.8.6-1.4 1.4-1.4h3.3l1.7 1.7h6.8c.8 0 1.4.6 1.4 1.4v7.5c0 .8-.6 1.4-1.4 1.4H4.1c-.8 0-1.4-.6-1.4-1.4V5.4Z"/></svg>
+      <span>Proj</span>
+    </div>
+    <div class="mock-session active">DeepSeek Harness · Welcome</div>
+    <div class="mock-session">把一个想法变成产品</div>
+    <div class="mock-session">梳理项目里的上下文</div>
+    <div class="mock-account"><span class="mock-avatar">DS</span><span>本地工作区</span></div>
+  </aside>
+
+  <main class="mock-main">
+    <div class="mock-topbar">
+      <span class="mock-topbar-title">新会话</span>
+      <span class="mock-topbar-meta"><span class="mock-topbar-dot"></span><span>工作区已就绪</span></span>
+    </div>
+    <section class="mock-hero">
+      <div class="mock-chip">
+        <svg class="spark" viewBox="0 0 18 18" fill="currentColor"><path d="M9 0c.6 4.8 3.8 8 9 9-5.2 1-8.4 4.2-9 9-.6-4.8-3.8-8-9-9 5.2-1 8.4-4.2 9-9Z"/></svg>
+        <span>DeepSeek Harness</span>
+      </div>
+      <h1 class="mock-h1">欢迎回来，<em>开始构建。</em></h1>
+      <p class="mock-lede">在一个工作台里调度智能体、工具与上下文。告诉我们你想完成什么，剩下的交给 DeepSeek Harness。</p>
+      <div class="mock-composer">
+        <span class="placeholder">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+          <span>描述你要完成的任务，或输入 / 使用命令…</span>
+        </span>
+        <span class="mock-send">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15V5M5.8 9.2 10 5l4.2 4.2"/></svg>
+        </span>
+      </div>
+      <div class="mock-suggests">
+        <span class="mock-suggest">梳理这个工作区</span>
+        <span class="mock-suggest">写一个启动动画</span>
+        <span class="mock-suggest">查看自动化任务</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="welcome-overlay" id="overlay" role="dialog" aria-modal="true" aria-label="DeepSeek Harness 欢迎动画" aria-describedby="live" tabindex="-1">
+  <div class="welcome-sheet" id="sheet"></div>
+  <canvas class="welcome-stage" id="stage" aria-hidden="true"></canvas>
+  <span class="welcome-live" id="live" role="status" aria-live="polite">Welcome to DeepSeek Harness</span>
+  <button class="welcome-skip" id="skipBtn" type="button" aria-label="跳过欢迎动画">跳过 <kbd>Esc</kbd></button>
+</section>
+
+<div class="preview-tools" id="previewTools" role="group" aria-label="动画预览控制" hidden>
+  <button class="primary" id="replayBtn" type="button" title="重播动画">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.8v2.8h-2.8"/></svg>
+    重播 <span class="key">R</span>
+  </button>
+  <button id="themeBtn" type="button" title="切换欢迎动画配色">切换为浅色</button>
+</div>
+
+<noscript>请启用 JavaScript 以观看 DeepSeek Harness 欢迎动画。</noscript>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const overlay = $('overlay');
+  const sheet = $('sheet');
+  const skipBtn = $('skipBtn');
+  const tools = $('previewTools');
+  const replayBtn = $('replayBtn');
+  const themeBtn = $('themeBtn');
+  const live = $('live');
+  const brand = $('brandWhale');
+  const canvas = $('stage');
+  const ctx = canvas.getContext('2d');
+  const fxCanvas = document.createElement('canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const textCanvas = document.createElement('canvas');
+  const textCtx = textCanvas.getContext('2d', { willReadFrequently: true });
+  const writeCanvas = document.createElement('canvas');
+  const writeCtx = writeCanvas.getContext('2d');
+  const maskCanvas = document.createElement('canvas');
+  const maskCtx = maskCanvas.getContext('2d');
+  const root = document.documentElement;
+  const TAU = Math.PI * 2;
+  // Alex Brush (SIL OFL), embedded as WOFF2 by build_preview.py.
+  const TITLE_TEXT = 'Welcome to DeepSeek Harness';
+  // Ordered centre-line strokes sampled from the embedded Alex Brush outline.
+  const STROKE_DATA = __STROKE_DATA__;
+  const STROKE_PATHS = STROKE_DATA.points;
+  const STROKE_SEGMENTS = STROKE_PATHS.reduce((n, s) => n + s.length - 1, 0);
+  live.textContent = TITLE_TEXT;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('theme') === 'light' || query.get('theme') === 'dark') root.dataset.theme = query.get('theme');
+
+  // 8.78 seconds, measured from the first frame. The writing gets 5.4 seconds
+  // so the pen travels at a natural handwriting pace.
+  const T = {
+    writeStart: 380,
+    writeEnd: 5800,
+    flourishStart: 5800,
+    flourishEnd: 6240,
+    shimmerStart: 5800,
+    shimmerEnd: 6380,
+    gatherStart: 6410,
+    gatherEnd: 7030,
+    emblemFull: 7170,
+    flightStart: 7720,
+    flightEnd: 8280,
+    peelStart: 7980,
+    peelEnd: 8680,
+    end: 8780
+  };
+
+  const clamp01 = (n) => (n < 0 ? 0 : n > 1 ? 1 : n);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOutCubic = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const smoothstep = (a, b, x) => {
+    const t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+
+  function hexToRgb(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbCss(c, alpha) {
+    return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + alpha + ')';
+  }
+  function mixColor(a, b, t) {
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  }
+  function normalizeStops(stops) {
+    return stops.map(([at, c]) => ({ at, rgb: Array.isArray(c) ? c : hexToRgb(c) }));
+  }
+  function addStops(gradient, stops, alpha = 1) {
+    for (const s of stops) gradient.addColorStop(s.at, rgbCss(s.rgb, alpha));
+  }
+  function colorAt(stops, t) {
+    t = clamp01(t);
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i].at) {
+        const a = stops[i - 1], b = stops[i];
+        return mixColor(a.rgb, b.rgb, (t - a.at) / Math.max(1e-6, b.at - a.at));
+      }
+    }
+    return stops[stops.length - 1].rgb;
+  }
+
+  const RAW_PALETTES = {
+    dark: {
+      ink: [
+        [0, '#ff8077'], [.15, '#ffc46b'], [.32, '#58e0b8'], [.49, '#63a9ff'],
+        [.66, '#8e8bff'], [.83, '#d28cff'], [1, '#ff9bc6']
+      ],
+      emblem: [[0, '#37dcc2'], [.36, '#4b7cff'], [.66, '#806bff'], [1, '#dd91ff']],
+      dust: ['#9ab8ff', '#7ce9df', '#c2a6ff', '#ffbd91', '#ffe39d'],
+      blobs: [
+        { x: .23, y: .31, r: .55, c: [55, 91, 255], a: .24, ax: .035, ay: .026, vx: .22, vy: .16, ph: .2 },
+        { x: .8, y: .67, r: .5, c: [24, 175, 208], a: .15, ax: .03, ay: .032, vx: .18, vy: .2, ph: 1.5 },
+        { x: .68, y: .21, r: .4, c: [147, 106, 255], a: .17, ax: .04, ay: .025, vx: .15, vy: .19, ph: 2.5 },
+        { x: .33, y: .79, r: .35, c: [255, 112, 160], a: .09, ax: .025, ay: .028, vx: .17, vy: .15, ph: 4.0 }
+      ],
+      accent: [92, 130, 255],
+      dustScale: 1,
+      lighter: true,
+      textShadow: 'rgba(84, 124, 255, .62)',
+      textShadowBlur: 25,
+      shimmer: 'rgba(255, 255, 255, .9)',
+      emblemShadow: 'rgba(77, 119, 255, .72)',
+      emblemShadowBlur: 46,
+      lip: [
+        [0, 'rgba(180,198,255,0)'], [.46, 'rgba(185,203,255,.10)'], [.8, 'rgba(208,222,255,.34)'],
+        [.975, 'rgba(244,248,255,.86)'], [1, 'rgba(255,255,255,.96)']
+      ],
+      peelShadow: [[0, 'rgba(0,0,0,.56)'], [.24, 'rgba(0,0,0,.26)'], [1, 'rgba(0,0,0,0)']]
+    },
+    light: {
+      ink: [
+        [0, '#f05f58'], [.15, '#d8961e'], [.32, '#0d9c82'], [.49, '#2863e6'],
+        [.66, '#6848de'], [.83, '#a536c4'], [1, '#d2428d']
+      ],
+      emblem: [[0, '#0eaf9d'], [.36, '#3769f3'], [.66, '#694ce0'], [1, '#b649ce']],
+      dust: ['#6a8ae8', '#35b7ae', '#9270d9', '#e08c5f', '#d4a52e'],
+      blobs: [
+        { x: .23, y: .31, r: .55, c: [128, 152, 255], a: .18, ax: .035, ay: .026, vx: .22, vy: .16, ph: .2 },
+        { x: .8, y: .67, r: .5, c: [100, 211, 220], a: .12, ax: .03, ay: .032, vx: .18, vy: .2, ph: 1.5 },
+        { x: .68, y: .21, r: .4, c: [188, 148, 255], a: .14, ax: .04, ay: .025, vx: .15, vy: .19, ph: 2.5 },
+        { x: .33, y: .79, r: .35, c: [255, 177, 194], a: .1, ax: .025, ay: .028, vx: .17, vy: .15, ph: 4.0 }
+      ],
+      accent: [76, 104, 245],
+      dustScale: .6,
+      lighter: false,
+      textShadow: 'rgba(88, 112, 200, .23)',
+      textShadowBlur: 11,
+      shimmer: 'rgba(255, 255, 255, .8)',
+      emblemShadow: 'rgba(74, 100, 220, .34)',
+      emblemShadowBlur: 25,
+      lip: [
+        [0, 'rgba(202,216,255,0)'], [.46, 'rgba(197,214,255,.32)'], [.8, 'rgba(219,231,255,.74)'],
+        [.975, 'rgba(255,255,255,.97)'], [1, 'rgba(255,255,255,1)']
+      ],
+      peelShadow: [[0, 'rgba(46,66,138,.30)'], [.24, 'rgba(46,66,138,.13)'], [1, 'rgba(46,66,138,0)']]
+    }
+  };
+
+  function getPalette(theme) {
+    const themeName = theme === 'light' ? 'light' : 'dark';
+    const raw = RAW_PALETTES[themeName];
+    return {
+      ...raw,
+      theme: themeName,
+      inkStops: normalizeStops(raw.ink),
+      emblemStops: normalizeStops(raw.emblem),
+      dustColors: raw.dust.map(hexToRgb)
+    };
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const dust = (() => {
+    const rnd = mulberry32(0xa11ce);
+    return Array.from({ length: 42 }, (_, i) => ({
+      x: rnd(), y: rnd(),
+      r: .65 + rnd() * 1.7,
+      a: .17 + rnd() * .44,
+      speed: .006 + rnd() * .013,
+      drift: .01 + rnd() * .022,
+      wob: .2 + rnd() * .5,
+      ph: rnd() * TAU,
+      tw: .4 + rnd() * 1.1,
+      hue: i % 5,
+      star: i % 7 === 0
+    }));
+  })();
+
+  let W = 0, H = 0, DPR = 1;
+  let layout = null;
+  let palette = null;
+  let emblemLayer = null;
+  let particles = [];
+  let sparks = [];
+  let lastSpawn = 0;
+  let previousT = 0;
+  let runRng = mulberry32(12345);
+  let runToken = 0;
+  let raf = 0;
+  let reducedTimer = 0;
+  let running = false;
+  let textGlowCanvas = null;
+  let ambientLayer = null;
+  let ambientLayerCtx = null;
+  let ambientLayerAt = -1;
+  let strokeGaps = [];
+  let strokeUnits = 0;
+
+  function buildLayout() {
+    W = Math.max(320, window.innerWidth);
+    H = Math.max(320, window.innerHeight);
+    DPR = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
+    const cw = Math.round(W * DPR), ch = Math.round(H * DPR);
+    for (const c of [canvas, fxCanvas, textCanvas, writeCanvas, maskCanvas]) { c.width = cw; c.height = ch; }
+    if (!ambientLayer) ambientLayer = document.createElement('canvas');
+    ambientLayer.width = cw;
+    ambientLayer.height = ch;
+    ambientLayerCtx = ambientLayer.getContext('2d');
+    ambientLayerAt = -1;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // Fit the visible ink bounds of the loaded Alex Brush face, not its line box.
+    const probe = 100;
+    textCtx.font = probe + 'px "Alex Brush", cursive';
+    const m = textCtx.measureText(TITLE_TEXT);
+    const leftEm = m.actualBoundingBoxLeft / probe;
+    const rightEm = m.actualBoundingBoxRight / probe;
+    const ascentEm = m.actualBoundingBoxAscent / probe;
+    const descentEm = m.actualBoundingBoxDescent / probe;
+    const widthEm = leftEm + rightEm;
+    const heightEm = ascentEm + descentEm;
+    let fs = Math.min(W * .82, 2140) / widthEm;
+    if (heightEm * fs > H * .30) fs = H * .30 / heightEm;
+    const inkWidth = widthEm * fs, inkHeight = heightEm * fs;
+    const centerY = H * .49;
+    const left = W / 2 - inkWidth / 2, right = left + inkWidth;
+    const top = centerY - inkHeight / 2, bottom = top + inkHeight;
+    const originX = left + leftEm * fs;
+    const baseline = top + ascentEm * fs;
+
+    const ich = brand.naturalHeight || 555, icw = brand.naturalWidth || 753;
+    const emblemW = Math.max(180, Math.min(430, W * .24, H * .38));
+    const emblemH = emblemW * ich / icw;
+    const emblem = { x: W * .5, y: H * .5, w: emblemW, h: emblemH };
+    const br = brand.getBoundingClientRect();
+    const flight = (br.width > 1 && br.height > 1)
+      ? { x: br.left + br.width / 2, y: br.top + br.height / 2, scale: br.width / emblemW }
+      : { x: 42, y: 46, scale: 44 / emblemW };
+
+    layout = {
+      W, H, DPR, fs,
+      text: { left, right, top, bottom, cy: centerY, originX, baseline },
+      emblem, flight
+    };
+  }
+
+  function buildTextLayer() {
+    textCtx.setTransform(1, 0, 0, 1, 0, 0);
+    textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+    textCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    textCtx.font = layout.fs + 'px "Alex Brush", cursive';
+    textCtx.textAlign = 'left';
+    textCtx.textBaseline = 'alphabetic';
+    const g = textCtx.createLinearGradient(layout.text.left, 0, layout.text.right, 0);
+    addStops(g, palette.inkStops);
+    textCtx.fillStyle = g;
+    textCtx.fillText(TITLE_TEXT, layout.text.originX, layout.text.baseline);
+
+    // Bake the shadow once. Redoing a full-canvas shadow blur every frame was
+    // the main reason the handwriting sat on the edge of the frame budget.
+    if (!textGlowCanvas) textGlowCanvas = document.createElement('canvas');
+    textGlowCanvas.width = textCanvas.width;
+    textGlowCanvas.height = textCanvas.height;
+    const gc = textGlowCanvas.getContext('2d');
+    gc.setTransform(1, 0, 0, 1, 0, 0);
+    gc.clearRect(0, 0, textGlowCanvas.width, textGlowCanvas.height);
+    gc.setTransform(DPR, 0, 0, DPR, 0, 0);
+    gc.shadowColor = palette.textShadow;
+    gc.shadowBlur = palette.textShadowBlur;
+    gc.drawImage(textCanvas, 0, 0, W, H);
+  }
+
+  function buildInkProfile() {
+    const t = layout.text;
+    const pad = layout.fs * .18;
+    const sx = Math.max(0, t.left - pad);
+    const sy = Math.max(0, t.top - pad * .6);
+    const ex = Math.min(W, t.right + pad);
+    const ey = Math.min(H, t.bottom + pad * .6);
+    const sw = Math.max(1, ex - sx), sh = Math.max(1, ey - sy);
+    const cols = Math.max(180, Math.min(420, Math.round(sw / 5)));
+    const rows = Math.max(48, Math.round(cols * sh / sw));
+    const pc = document.createElement('canvas');
+    pc.width = cols; pc.height = rows;
+    const p = pc.getContext('2d', { willReadFrequently: true });
+    p.drawImage(textCanvas, sx * DPR, sy * DPR, sw * DPR, sh * DPR, 0, 0, cols, rows);
+    const px = p.getImageData(0, 0, cols, rows).data;
+    const mass = new Float32Array(cols), ysum = new Float32Array(cols);
+    let total = 0;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const a = px[(y * cols + x) * 4 + 3];
+        mass[x] += a;
+        ysum[x] += a * (y + .5);
+      }
+    }
+    const cumulative = new Float32Array(cols + 1);
+    for (let x = 0; x < cols; x++) {
+      total += mass[x];
+      cumulative[x + 1] = total;
+    }
+    layout.ink = { sx, sy, sw, sh, cols, rows, mass, ysum, cumulative, total };
+  }
+
+  function inkLead(progress) {
+    const k = layout.ink;
+    const target = clamp01(progress) * k.total;
+    if (target <= 0) return layout.text.left;
+    if (target >= k.total) return layout.text.right;
+    let lo = 0, hi = k.cols - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (k.cumulative[mid + 1] < target) lo = mid + 1; else hi = mid;
+    }
+    const before = k.cumulative[lo], after = k.cumulative[lo + 1];
+    const f = after > before ? (target - before) / (after - before) : 0;
+    return k.sx + (lo + f) / k.cols * k.sw;
+  }
+
+  function inkHeadY(progress) {
+    const k = layout.ink;
+    const x = inkLead(progress);
+    const ix = Math.max(0, Math.min(k.cols - 1, Math.floor((x - k.sx) / k.sw * k.cols)));
+    const half = Math.max(3, Math.round(k.cols * .022));
+    let m = 0, y = 0;
+    for (let i = Math.max(0, ix - half); i <= Math.min(k.cols - 1, ix + half); i++) {
+      m += k.mass[i];
+      y += k.ysum[i];
+    }
+    return m > 0 ? k.sy + y / m / k.rows * k.sh : null;
+  }
+
+  // Time for the pen to lift and travel between two strokes. A tiny gap makes
+  // abrupt jumps disappear even when the next stroke starts some distance away.
+  function buildStrokePlan() {
+    const tw = layout.text.right - layout.text.left;
+    const th = layout.text.bottom - layout.text.top;
+    const gaps = [];
+    let total = 0;
+    for (let i = 0; i < STROKE_PATHS.length; i++) {
+      const s = STROKE_PATHS[i];
+      total += s.length - 1;
+      if (i + 1 < STROKE_PATHS.length) {
+        const a = s[s.length - 1], b = STROKE_PATHS[i + 1][0];
+        const dist = Math.hypot((b[0] - a[0]) * tw, (b[1] - a[1]) * th);
+        const gap = Math.min(50, Math.max(1.8, dist * .7));
+        gaps.push(gap);
+        total += gap;
+      }
+    }
+    strokeGaps = gaps;
+    strokeUnits = total;
+  }
+
+  function writeState(progress) {
+    let pos = clamp01(progress) * strokeUnits;
+    const last = STROKE_PATHS.length - 1;
+    for (let i = 0; i <= last; i++) {
+      const max = STROKE_PATHS[i].length - 1;
+      if (pos < max || i === last) {
+        return { i, seg: Math.min(max, pos), lift: null };
+      }
+      pos -= max;
+      if (i < last) {
+        const gap = strokeGaps[i];
+        if (pos < gap) return { i, seg: max, lift: pos / gap };
+        pos -= gap;
+      }
+    }
+    return { i: last, seg: STROKE_PATHS[last].length - 1, lift: null };
+  }
+
+  function strokePosition(progress) {
+    const st = writeState(progress);
+    const t = layout.text;
+    const tw = t.right - t.left, th = t.bottom - t.top;
+    let a, b, f;
+    if (st.lift != null) {
+      a = STROKE_PATHS[st.i][STROKE_PATHS[st.i].length - 1];
+      b = STROKE_PATHS[st.i + 1][0];
+      f = easeInOutCubic(st.lift);
+    } else {
+      const s = STROKE_PATHS[st.i];
+      const i = Math.min(s.length - 2, Math.floor(st.seg));
+      a = s[i];
+      b = s[i + 1];
+      f = Math.max(0, st.seg - i);
+    }
+    return { x: t.left + lerp(a[0], b[0], f) * tw, y: t.top + lerp(a[1], b[1], f) * th };
+  }
+
+  function buildEmblemLayer() {
+    const e = Math.ceil(layout.emblem.w * DPR), h = Math.ceil(layout.emblem.h * DPR);
+    emblemLayer = document.createElement('canvas');
+    emblemLayer.width = e; emblemLayer.height = h;
+    const ec = emblemLayer.getContext('2d');
+    ec.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ec.drawImage(brand, 0, 0, layout.emblem.w, layout.emblem.h);
+    ec.globalCompositeOperation = 'source-in';
+    const g = ec.createLinearGradient(0, layout.emblem.h, layout.emblem.w, 0);
+    addStops(g, palette.emblemStops);
+    ec.fillStyle = g;
+    ec.fillRect(0, 0, layout.emblem.w, layout.emblem.h);
+    ec.globalCompositeOperation = 'source-over';
+  }
+
+  function drawFourPoint(c, x, y, r, alpha, color) {
+    c.fillStyle = rgbCss(color, alpha);
+    c.beginPath();
+    c.moveTo(x, y - r);
+    c.quadraticCurveTo(x + r * .16, y - r * .16, x + r, y);
+    c.quadraticCurveTo(x + r * .16, y + r * .16, x, y + r);
+    c.quadraticCurveTo(x - r * .16, y + r * .16, x - r, y);
+    c.quadraticCurveTo(x - r * .16, y - r * .16, x, y - r);
+    c.closePath();
+    c.fill();
+  }
+
+  function inkBounds(alphaThreshold) {
+    const t = layout.text, pad = layout.fs * .05;
+    const x0 = Math.max(0, Math.floor((t.left - pad) * DPR));
+    const y0 = Math.max(0, Math.floor((t.top - pad) * DPR));
+    const x1 = Math.min(canvas.width, Math.ceil((t.right + pad) * DPR));
+    const y1 = Math.min(canvas.height, Math.ceil((t.bottom + pad) * DPR));
+    return { x0, y0, x1, y1 };
+  }
+
+  function buildParticles() {
+    particles = [];
+    const rnd = mulberry32(0x5eed + Math.round(W + H));
+    const N = Math.round(Math.max(900, Math.min(1700, W * H / 1600)));
+    const { x0, y0, x1, y1 } = inkBounds();
+    const sw = x1 - x0, sh = y1 - y0;
+    if (sw < 2 || sh < 2) return;
+    const data = textCtx.getImageData(x0, y0, sw, sh).data;
+    const starts = [];
+    let guard = 0;
+    while (starts.length < N && guard < N * 140) {
+      guard++;
+      const px = (rnd() * sw) | 0, py = (rnd() * sh) | 0;
+      const i = (py * sw + px) * 4;
+      if (data[i + 3] > 84) {
+        starts.push({
+          x: (x0 + px) / DPR, y: (y0 + py) / DPR,
+          rgb: [Math.min(255, data[i] + 18), Math.min(255, data[i + 1] + 18), Math.min(255, data[i + 2] + 18)]
+        });
+      }
+    }
+    if (starts.length < N) {
+      for (let py = 0; py < sh && starts.length < N; py += 2) {
+        for (let px = 0; px < sw && starts.length < N; px += 2) {
+          const i = (py * sw + px) * 4;
+          if (data[i + 3] > 84) starts.push({
+            x: (x0 + px) / DPR, y: (y0 + py) / DPR,
+            rgb: [Math.min(255, data[i] + 18), Math.min(255, data[i + 1] + 18), Math.min(255, data[i + 2] + 18)]
+          });
+        }
+      }
+    }
+    const ew = Math.max(1, Math.ceil(layout.emblem.w)), eh = Math.max(1, Math.ceil(layout.emblem.h));
+    const wc = document.createElement('canvas'); wc.width = ew; wc.height = eh;
+    const wctx = wc.getContext('2d', { willReadFrequently: true });
+    wctx.drawImage(brand, 0, 0, ew, eh);
+    const wd = wctx.getImageData(0, 0, ew, eh).data;
+    const ec = layout.emblem;
+    const total = T.gatherEnd - T.gatherStart;
+    for (const s of starts) {
+      let tx = -1, ty = -1;
+      for (let k = 0; k < 160; k++) {
+        const x = (rnd() * ew) | 0, y = (rnd() * eh) | 0;
+        if (wd[(y * ew + x) * 4 + 3] > 128) { tx = x; ty = y; break; }
+      }
+      if (tx < 0) continue;
+      const ex = ec.x - ec.w / 2 + tx / ew * ec.w;
+      const ey = ec.y - ec.h / 2 + ty / eh * ec.h;
+      const r0 = Math.hypot(s.x - ec.x, s.y - ec.y);
+      const rt = Math.hypot(ex - ec.x, ey - ec.y);
+      particles.push({
+        sx: s.x, sy: s.y, tx: ex, ty: ey, r0, rt,
+        a0: Math.atan2(s.y - ec.y, s.x - ec.x),
+        at: Math.atan2(ey - ec.y, ex - ec.x),
+        delay: rnd() * 110,
+        swirl: (rnd() < .85 ? 1 : -1) * (.38 + rnd() * .55),
+        lift: (rnd() - .5) * .24,
+        size: .75 + rnd() * 1.45,
+        star: rnd() < .11,
+        rgb: s.rgb
+      });
+    }
+  }
+
+  function revealState(t) {
+    if (t < T.peelStart) return null;
+    const u = clamp01((t - T.peelStart) / (T.peelEnd - T.peelStart));
+    const e = easeInOutCubic(u);
+    const tilt = .11 - .06 * e;
+    const xMid = W * 1.12 - e * W * 1.36;
+    return { u, e, tilt, xTop: xMid - tilt * H / 2, xBottom: xMid + tilt * H / 2 };
+  }
+
+  function updateSheet(t) {
+    const r = revealState(t);
+    if (!r) { sheet.style.clipPath = 'none'; return; }
+    if (r.e >= 1) { sheet.style.clipPath = 'polygon(0 0, 0 0, 0 0, 0 0)'; return; }
+    sheet.style.clipPath = 'polygon(0px 0px, ' + r.xTop.toFixed(2) + 'px 0px, ' + r.xBottom.toFixed(2) + 'px ' + H + 'px, 0px ' + H + 'px)';
+  }
+
+  function clipToReveal(t) {
+    const r = revealState(t);
+    if (!r) return;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(r.xTop, 0);
+    ctx.lineTo(r.xBottom, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.clip();
+  }
+
+  function paintAmbientLayer(t) {
+    const c = ambientLayerCtx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, ambientLayer.width, ambientLayer.height);
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    const sec = t / 1000;
+    for (const b of palette.blobs) {
+      const x = (b.x + Math.sin(sec * b.vx + b.ph) * b.ax) * W;
+      const y = (b.y + Math.cos(sec * b.vy + b.ph * 1.3) * b.ay) * H;
+      const rad = Math.max(W, H) * b.r;
+      const g = c.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, rgbCss(b.c, b.a));
+      g.addColorStop(.48, rgbCss(b.c, b.a * .34));
+      g.addColorStop(1, rgbCss(b.c, 0));
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawAmbient(t) {
+    if (t >= T.peelEnd) return;
+    ctx.save();
+    if (t >= T.peelStart) clipToReveal(t);
+    ctx.globalAlpha = smoothstep(0, 520, t);
+    const sec = t / 1000;
+    // The slow nebula only needs a new gradient render about 12 times a second.
+    const bucket = Math.round(t / 80);
+    if (ambientLayerAt !== bucket) {
+      paintAmbientLayer(t);
+      ambientLayerAt = bucket;
+    }
+    ctx.drawImage(ambientLayer, 0, 0, W, H);
+    for (const d of dust) {
+      const x = (((d.x + Math.sin(sec * d.wob + d.ph) * d.drift) % 1 + 1) % 1) * W;
+      const y = ((((d.y - sec * d.speed) % 1) + 1) % 1) * H;
+      const a = d.a * palette.dustScale * (.52 + .48 * Math.sin(sec * d.tw + d.ph));
+      if (a <= .005) continue;
+      const c = palette.dustColors[d.hue];
+      if (d.star) drawFourPoint(ctx, x, y, d.r * 2.15, a, c);
+      else {
+        ctx.fillStyle = rgbCss(c, a);
+        ctx.beginPath();
+        ctx.arc(x, y, d.r, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTextGlow(alpha = 1) {
+    if (alpha <= .002) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(textGlowCanvas, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  function drawWriting(e) {
+    if (e >= 1) { drawTextGlow(); return; }
+    if (e <= 0) return;
+    const t = layout.text, tw = t.right - t.left, th = t.bottom - t.top;
+    const st = writeState(e);
+
+    // Paint a soft pen mask up to the current point on the ordered centre-line
+    // paths. The visible glyph is always the real Alex Brush text layer, clipped
+    // by this travelling mask, so the outline stays the actual typeface.
+    maskCtx.setTransform(1, 0, 0, 1, 0, 0);
+    maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+    maskCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    maskCtx.strokeStyle = 'rgba(255,255,255,1)';
+    maskCtx.fillStyle = 'rgba(255,255,255,1)';
+    maskCtx.lineCap = 'round';
+    maskCtx.lineJoin = 'round';
+    // A slightly wider ribbon lets the pre-blurred glow through while the
+    // glyph edge itself still comes from the real text alpha.
+    maskCtx.lineWidth = layout.fs * .12;
+    for (let si = 0; si <= st.i; si++) {
+      const s = STROKE_PATHS[si];
+      const max = s.length - 1;
+      const at = si === st.i ? Math.min(st.seg, max) : max;
+      const full = Math.floor(at), frac = at - full;
+      maskCtx.beginPath();
+      maskCtx.moveTo(t.left + s[0][0] * tw, t.top + s[0][1] * th);
+      for (let i = 1; i <= full; i++) {
+        maskCtx.lineTo(t.left + s[i][0] * tw, t.top + s[i][1] * th);
+      }
+      if (frac > 0 && full < max) {
+        const a = s[full], b = s[full + 1];
+        maskCtx.lineTo(t.left + lerp(a[0], b[0], frac) * tw, t.top + lerp(a[1], b[1], frac) * th);
+      }
+      maskCtx.stroke();
+    }
+
+    writeCtx.setTransform(1, 0, 0, 1, 0, 0);
+    writeCtx.globalCompositeOperation = 'source-over';
+    writeCtx.clearRect(0, 0, writeCanvas.width, writeCanvas.height);
+    writeCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    writeCtx.drawImage(textGlowCanvas, 0, 0, W, H);
+    writeCtx.globalCompositeOperation = 'destination-in';
+    writeCtx.drawImage(maskCanvas, 0, 0, W, H);
+    writeCtx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(writeCanvas, 0, 0, W, H);
+  }
+
+  function cubicPoint(a, b, c, d, t) {
+    const u = 1 - t, uu = u * u, tt = t * t;
+    return [
+      uu * u * a[0] + 3 * uu * t * b[0] + 3 * u * tt * c[0] + tt * t * d[0],
+      uu * u * a[1] + 3 * uu * t * b[1] + 3 * u * tt * c[1] + tt * t * d[1]
+    ];
+  }
+
+  function drawFlourish(t) {
+    if (t < T.flourishStart || t >= T.gatherStart) return;
+    const e = easeInOutCubic(clamp01((t - T.flourishStart) / (T.flourishEnd - T.flourishStart)));
+    const fade = 1 - smoothstep(T.gatherStart - 280, T.gatherStart, t);
+    if (e <= 0 || fade <= .003) return;
+    const tt = layout.text, fs = layout.fs, w = tt.right - tt.left;
+    const y = tt.bottom + fs * .045;
+    const a = [tt.left + fs * .36, y + fs * .012];
+    const b = [tt.left + w * .24, y - fs * .032];
+    const c = [tt.left + w * .43, y + fs * .042];
+    const d = [tt.left + w * .52, y + fs * .002];
+    const c2 = [tt.left + w * .64, y - fs * .038];
+    const c3 = [tt.left + w * .82, y + fs * .018];
+    const z = [tt.right - fs * .42, y - fs * .012];
+    const n = 72;
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const s = i / n;
+      pts.push(s <= .5 ? cubicPoint(a, b, c, d, s * 2) : cubicPoint(d, c2, c3, z, (s - .5) * 2));
+    }
+    ctx.save();
+    if (palette.lighter) ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = palette.textShadow;
+    ctx.shadowBlur = palette.textShadowBlur * .55;
+    const count = Math.max(1, Math.floor(e * n));
+    for (let i = 1; i <= count; i++) {
+      const s = i / n;
+      const p0 = pts[i - 1], p1 = pts[i];
+      ctx.strokeStyle = rgbCss(colorAt(palette.inkStops, .04 + s * .92), (.42 + .36 * Math.sin(Math.PI * s)) * fade);
+      ctx.lineWidth = Math.max(.8, fs * .0075 * (.46 + .72 * Math.sin(Math.PI * s)));
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.stroke();
+    }
+    const ix = e * n, idx = Math.min(n - 1, Math.floor(ix)), frac = ix - idx;
+    const tip = [lerp(pts[idx][0], pts[idx + 1][0], frac), lerp(pts[idx][1], pts[idx + 1][1], frac)];
+    if (e > .04) drawFourPoint(ctx, tip[0], tip[1], fs * .027, .86 * fade, colorAt(palette.inkStops, .1 + e * .8));
+    ctx.restore();
+  }
+
+  function drawShimmer(t) {
+    const u = clamp01((t - T.shimmerStart) / (T.shimmerEnd - T.shimmerStart));
+    const e = easeInOutSine(u);
+    const t0 = layout.text;
+    fxCtx.save();
+    fxCtx.setTransform(1, 0, 0, 1, 0, 0);
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    fxCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fxCtx.drawImage(textCanvas, 0, 0, W, H);
+    const sweep = t0.left - layout.fs * .38 + (t0.right - t0.left + layout.fs * .76) * e;
+    const band = layout.fs * .36;
+    const g = fxCtx.createLinearGradient(sweep - band, 0, sweep + band, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(.36, 'rgba(255,255,255,0)');
+    g.addColorStop(.5, palette.shimmer);
+    g.addColorStop(.64, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    fxCtx.globalCompositeOperation = 'source-atop';
+    fxCtx.fillStyle = g;
+    fxCtx.fillRect(0, 0, W, H);
+    fxCtx.globalCompositeOperation = 'source-over';
+    fxCtx.restore();
+    // The baked glow is already on the main canvas; the moving highlight only
+    // needs to be composited, without another full-canvas shadow blur.
+    ctx.drawImage(fxCanvas, 0, 0, W, H);
+  }
+
+  function writeEase(t) {
+    return easeInOutSine(clamp01((t - T.writeStart) / (T.writeEnd - T.writeStart)));
+  }
+
+  function drawTextStage(t) {
+    if (t < T.writeStart) return;
+    if (t >= T.gatherStart) {
+      // Keep the finished lettering under the first particle wave and fade it
+      // out instead of cutting it to black on the frame gather begins.
+      const fade = 1 - smoothstep(0, 520, t - T.gatherStart);
+      if (fade > .003) drawTextGlow(fade);
+      return;
+    }
+    if (t < T.writeEnd) {
+      const e = writeEase(t);
+      drawWriting(e);
+      drawPen(t, e);
+    } else {
+      drawTextGlow();
+      if (t < T.shimmerEnd) drawShimmer(t);
+    }
+    drawFlourish(t);
+  }
+
+  function penPoint(e) {
+    return strokePosition(e);
+  }
+
+  function drawPen(t, e) {
+    const presence = Math.min(clamp01(e / .025), clamp01((1 - e) / .03));
+    if (presence <= 0 || e <= .004) return;
+    const p = penPoint(e);
+    if (!p) return;
+    const fs = layout.fs;
+    const col = colorAt(palette.inkStops, clamp01((p.x - layout.text.left) / (layout.text.right - layout.text.left)));
+    const core = palette.theme === 'dark' ? [255, 255, 255] : mixColor(col, [255, 255, 255], .48);
+    const rad = fs * .27;
+    ctx.save();
+    if (palette.lighter) ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = presence;
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+    g.addColorStop(0, rgbCss(core, .94));
+    g.addColorStop(.085, rgbCss(mixColor(col, [255, 255, 255], .45), .9));
+    g.addColorStop(.27, rgbCss(col, .36));
+    g.addColorStop(.6, rgbCss(col, .08));
+    g.addColorStop(1, rgbCss(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, rad, 0, TAU);
+    ctx.fill();
+    drawFourPoint(ctx, p.x, p.y, fs * .085 * (.84 + .16 * Math.sin(t * .035)), presence * .95, core);
+    ctx.restore();
+  }
+
+  function spawnSparks(t, e) {
+    const p = penPoint(e);
+    if (!p || t < lastSpawn + 16) return;
+    lastSpawn = t;
+    const fs = layout.fs;
+    const n = 1 + ((runRng() * 2) | 0);
+    for (let i = 0; i < n; i++) {
+      const c = palette.dustColors[(runRng() * palette.dustColors.length) | 0];
+      const life = .6 + runRng() * .6;
+      sparks.push({
+        x: p.x + (runRng() - .5) * fs * .055,
+        y: p.y + (runRng() - .5) * fs * .085,
+        vx: (runRng() - .5) * Math.min(150, fs * .48),
+        vy: -Math.min(105, fs * .21) - runRng() * 60,
+        ay: -14 - runRng() * 16,
+        r: .6 + runRng() * Math.min(2.4, .9 + fs * .009),
+        life, age: 0, color: c, star: runRng() < .3
+      });
+    }
+  }
+
+  function updateAndDrawSparks(t, dt) {
+    if (!sparks.length) return;
+    for (const s of sparks) {
+      s.age += dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += s.ay * dt;
+      s.vx *= 1 - .55 * dt;
+    }
+    sparks = sparks.filter((s) => s.age < s.life);
+    if (!sparks.length) return;
+    ctx.save();
+    if (palette.lighter) ctx.globalCompositeOperation = 'lighter';
+    for (const s of sparks) {
+      const lifeT = s.age / s.life;
+      const a = Math.min(1, s.age / .05) * (1 - lifeT) * .92;
+      if (a <= .004) continue;
+      const x = s.x, y = s.y;
+      if (s.star) drawFourPoint(ctx, x, y, s.r * 2.4, a, s.color);
+      else {
+        ctx.fillStyle = rgbCss(s.color, a);
+        ctx.beginPath();
+        ctx.arc(x, y, s.r, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGather(t) {
+    if (t < T.gatherStart || t > T.gatherEnd) return;
+    const ec = layout.emblem;
+    const total = T.gatherEnd - T.gatherStart;
+    ctx.save();
+    if (palette.lighter) ctx.globalCompositeOperation = 'lighter';
+    for (const p of particles) {
+      const local = clamp01((t - T.gatherStart - p.delay) / (total - p.delay));
+      if (local <= 0) continue;
+      const e = easeInOutCubic(local);
+      let da = p.at - p.a0;
+      while (da > Math.PI) da -= TAU;
+      while (da < -Math.PI) da += TAU;
+      const ang = p.a0 + da * e + Math.sin(Math.PI * e) * p.swirl;
+      const rad = lerp(p.r0, p.rt, e) + Math.sin(Math.PI * e) * p.lift * Math.min(p.r0, 380);
+      const x = ec.x + Math.cos(ang) * rad;
+      const y = ec.y + Math.sin(ang) * rad;
+      const alpha = smoothstep(0, .08, local) * (1 - smoothstep(.8, 1, local)) * .96;
+      if (alpha <= .003) continue;
+      const size = p.size * (1 - .3 * e);
+      if (p.star) drawFourPoint(ctx, x, y, size * 2.35, alpha, p.rgb);
+      else {
+        ctx.fillStyle = rgbCss(p.rgb, alpha);
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawEmblem(t) {
+    if (t < T.gatherStart || t >= T.flightEnd) return;
+    const ec = layout.emblem;
+    let alpha = smoothstep(.53, 1, clamp01((t - T.gatherStart) / (T.emblemFull - T.gatherStart)));
+    let x = ec.x, y = ec.y;
+    let scale = 1.04 - .04 * easeOutCubic(clamp01((t - T.gatherStart) / (T.emblemFull - T.gatherStart)));
+    let angle = 0;
+    if (t >= T.emblemFull && t < T.flightStart) {
+      const sec = (t - T.emblemFull) / 1000;
+      scale = 1 + .016 * Math.sin(sec * 2.6);
+      angle = Math.sin(sec * 2.2) * .045;
+    }
+    if (t >= T.flightStart) {
+      const uf = clamp01((t - T.flightStart) / (T.flightEnd - T.flightStart));
+      const e = easeInOutCubic(uf);
+      const secs = (T.flightStart - T.emblemFull) / 1000;
+      const baseScale = 1 + .016 * Math.sin(secs * 2.6);
+      const baseAngle = Math.sin(secs * 2.2) * .045;
+      x = lerp(ec.x, layout.flight.x, e);
+      y = lerp(ec.y, layout.flight.y, e);
+      scale = lerp(baseScale, layout.flight.scale, e);
+      angle = lerp(baseAngle, 0, e);
+      alpha *= 1 - smoothstep(.74, 1, uf);
+    }
+    if (alpha <= .003) return;
+
+    const auraR = Math.max(1, ec.w * .76 * scale);
+    const ac = palette.accent;
+    ctx.save();
+    const ag = ctx.createRadialGradient(x, y, 0, x, y, auraR);
+    ag.addColorStop(0, rgbCss(ac, .19 * alpha));
+    ag.addColorStop(.42, rgbCss(ac, .085 * alpha));
+    ag.addColorStop(1, rgbCss(ac, 0));
+    ctx.fillStyle = ag;
+    ctx.fillRect(x - auraR, y - auraR, auraR * 2, auraR * 2);
+    ctx.restore();
+
+    if (t >= T.emblemFull && t < T.flightStart) {
+      const life = clamp01((t - T.emblemFull) / (T.flightStart - T.emblemFull));
+      ctx.save();
+      for (let i = 0; i < 2; i++) {
+        const phase = (life * 1.15 + i * .5) % 1;
+        const rr = ec.w * .22 * (.55 + phase * .88);
+        ctx.strokeStyle = rgbCss(ac, (1 - phase) * .25 * alpha);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(x, y, rr, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.shadowColor = palette.emblemShadow;
+    ctx.shadowBlur = palette.emblemShadowBlur;
+    ctx.drawImage(emblemLayer, -ec.w / 2, -ec.h / 2, ec.w, ec.h);
+    ctx.restore();
+  }
+
+  function drawPeelEdge(t) {
+    const r = revealState(t);
+    if (!r || r.e <= .0001 || r.e >= .9999) return;
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.transform(1, 0, r.tilt, 1, r.xTop, 0);
+    const lip = ctx.createLinearGradient(-150, 0, 0, 0);
+    for (const [at, c] of palette.lip) lip.addColorStop(at, c);
+    ctx.fillStyle = lip;
+    ctx.fillRect(-152, -3, 152, H + 6);
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.fillRect(0, -3, 1.6, H + 6);
+    const shadow = ctx.createLinearGradient(0, 0, 180, 0);
+    for (const [at, c] of palette.peelShadow) shadow.addColorStop(at, c);
+    ctx.fillStyle = shadow;
+    ctx.fillRect(1.6, -3, 180, H + 6);
+    ctx.restore();
+  }
+
+  function updateControlFade(t) {
+    let op = 1;
+    if (t > T.peelStart) op = 1 - smoothstep(0, .3, (t - T.peelStart) / 1000);
+    skipBtn.style.opacity = String(op);
+  }
+
+  function render(t, dt) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    updateSheet(t);
+    drawAmbient(t);
+    drawTextStage(t);
+    if (t >= T.writeStart && t < T.writeEnd) {
+      const e = writeEase(t);
+      spawnSparks(t, e);
+    }
+    updateAndDrawSparks(t, dt);
+    drawGather(t);
+    drawEmblem(t);
+    drawPeelEdge(t);
+    updateControlFade(t);
+  }
+
+  function clearFrame() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sheet.style.clipPath = 'none';
+    skipBtn.style.opacity = '';
+  }
+
+  function cancelPlayback() {
+    cancelAnimationFrame(raf);
+    clearTimeout(reducedTimer);
+    for (const a of overlay.getAnimations()) a.cancel();
+    running = false;
+  }
+
+  function showTools() {
+    tools.hidden = false;
+    updateThemeLabel();
+  }
+  function updateThemeLabel() {
+    const light = root.dataset.theme === 'light';
+    themeBtn.textContent = light ? '切换为深色' : '切换为浅色';
+    themeBtn.setAttribute('aria-label', light ? '切换欢迎动画为深色配色' : '切换欢迎动画为浅色配色');
+  }
+  function completePlayback(token) {
+    if (token !== runToken) return;
+    running = false;
+    cancelAnimationFrame(raf);
+    clearTimeout(reducedTimer);
+    const hadSkipFocus = document.activeElement === skipBtn;
+    overlay.hidden = true;
+    overlay.style.opacity = '1';
+    showTools();
+    if (hadSkipFocus) replayBtn.focus({ preventScroll: true });
+  }
+  function fadeOut(token) {
+    if (token !== runToken) return;
+    overlay.style.opacity = '1';
+    if (reduceMotion.matches) {
+      completePlayback(token);
+      return;
+    }
+    const anim = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+    anim.finished.then(() => completePlayback(token)).catch(() => {});
+  }
+  function skip() {
+    if (overlay.hidden) return;
+    const token = ++runToken;
+    cancelPlayback();
+    fadeOut(token);
+  }
+
+  function waitForBrand() {
+    if (brand.complete && brand.naturalWidth > 0) {
+      return brand.decode ? brand.decode().catch(() => {}) : Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      brand.addEventListener('load', resolve, { once: true });
+      brand.addEventListener('error', resolve, { once: true });
+      setTimeout(resolve, 1500);
+    });
+  }
+
+  async function play() {
+    cancelPlayback();
+    const token = ++runToken;
+    overlay.hidden = false;
+    overlay.focus({ preventScroll: true });
+    tools.hidden = true;
+    overlay.style.opacity = '1';
+    skipBtn.style.opacity = '';
+    sheet.style.clipPath = 'none';
+    sparks = [];
+    lastSpawn = 0;
+    previousT = 0;
+    runRng = mulberry32(0x1234 + token);
+    palette = getPalette(root.dataset.theme);
+    await waitForBrand();
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('100px "Alex Brush"').catch(() => {});
+      for (let i = 0; i < 40 && !document.fonts.check('100px "Alex Brush"'); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+    if (token !== runToken) return;
+    buildLayout();
+    buildTextLayer();
+    buildInkProfile();
+    buildEmblemLayer();
+    buildStrokePlan();
+
+    const still = parseFloat(query.get('still'));
+    if (Number.isFinite(still)) {
+      buildParticles();
+      previousT = 0;
+      drawAmbient(still);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      render(still, 0);
+      return;
+    }
+
+    if (reduceMotion.matches) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      drawAmbient(1200);
+      drawTextGlow();
+      running = true;
+      reducedTimer = setTimeout(() => {
+        if (token !== runToken) return;
+        running = false;
+        fadeOut(token);
+      }, 1700);
+      return;
+    }
+
+    buildParticles();
+    const start = performance.now();
+    running = true;
+    function frame(now) {
+      if (!running || token !== runToken) return;
+      const t = now - start;
+      const dt = previousT ? Math.min(.05, (now - previousT) / 1000) : 0;
+      previousT = now;
+      render(t, dt);
+      if (t >= T.end) {
+        completePlayback(token);
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  overlay.addEventListener('click', skip);
+  skipBtn.addEventListener('click', (e) => { e.stopPropagation(); skip(); });
+  replayBtn.addEventListener('click', play);
+  themeBtn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    updateThemeLabel();
+    play();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!overlay.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); skip(); }
+      return;
+    }
+    const el = document.activeElement;
+    const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
+      e.preventDefault();
+      play();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (overlay.hidden) return;
+    const token = ++runToken;
+    cancelPlayback();
+    if (reduceMotion.matches) { play(); return; }
+    play();
+  });
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => { if (!overlay.hidden) play(); });
+
+  updateThemeLabel();
+  play();
+})();
+</script>
+</body>
+</html>
